@@ -1,0 +1,56 @@
+package it.unibo.platformer.model.physics.impl;
+
+import java.util.List;
+
+import it.unibo.platformer.model.physics.NoSideException;
+import it.unibo.platformer.model.physics.api.CollisionResolver;
+import it.unibo.platformer.model.physics.api.GameObject;
+
+/**
+ * Collision resolver implementation.
+ */
+public final class CollisionResolverImpl implements CollisionResolver {
+
+    /**
+     * Creates a collision resolver.
+     */
+    public CollisionResolverImpl() {
+        super();
+    }
+
+    @Override
+    public void resolveAll(final List<CollisionResult> collisions) throws NoSideException {
+        for (final CollisionResult res : collisions) {
+            resolveOne(res);
+        }
+    }
+
+    @Override
+    public void resolveOne(final CollisionResult res) throws NoSideException {
+        final GameObject a = res.getDynamicObj();
+        final GameObject b = res.getStaticObj();
+
+        switch (res.getSide()) {
+            case TOP:
+                a.getPosition().setY(b.getPosition().getY() - a.getHeight());
+                a.getSpeed().setY(0);
+                a.setOnGround(true);
+                break;
+            case BOTTOM:
+                a.getPosition().setY(b.getPosition().getY() + b.getHeight());
+                a.getSpeed().setY(0);
+                break;
+            case LEFT:
+                a.getPosition().setX(b.getPosition().getX() + b.getWidth());
+                a.getSpeed().setX(0);
+                break;
+            case RIGHT:
+                a.getPosition().setX(b.getPosition().getX() - a.getWidth());
+                a.getSpeed().setX(0);
+                break;
+            case NONE:
+                break;
+        }
+    }
+
+}
