@@ -1,0 +1,329 @@
+\chapter{Design}
+\label{chap:design}
+
+\section{Architettura}
+\label{sec:architettura}
+
+L'architettura di FractalViewer segue il pattern Model-View-Controller (o MVC),
+che prevede la separazione tra la gestione dello stato e della logica applicativa,
+il coordinamento delle operazioni e la presentazione dei risultati.
+
+La scelta di tale architettura nasce dalla necessità di mantenere indipendenti il 
+calcolo matematico dei frattali e la loro rappresentazione grafica.
+
+Il sistema deve infatti consentire la modifica dei parametri di visualizzazione,
+l'utilizzo di differenti algoritmi frattali e l'aggiornamento dell'immagine, evitando
+che queste responsabilità siano concentrate in un unico componente.
+
+L'applicazione è organizzata nei tre livelli fondamentali del pattern MVC:
+
+\begin{itemize}
+
+	\item \textbf{Model}
+		Mantiene lo stato della visualizzazione e comprende i componenti responsabili
+		della generazione dei dati necessari a rappresentare i frattali.
+
+		Lo stato comprende la risoluzione, il centro della regione osservata, la scala,
+		il numero di iterazioni, l'algoritmo frattale selezionato e la palette cromatica.
+
+		Il calcolo dell'immagine è affidato a un componente indipendente dalla GUI, che
+		utilizza gli algoritmi e le palette disponibili.
+
+	\item \textbf{Controller}
+		Coordina le operazioni richieste dalla View e gli aggiornamenti dello stato.
+
+		In particolare, gestisce la navigazione, il ripristino della visualizzazione,
+		l'adattamento della scala al cambiamento di risoluzione e la preparazione delle
+		richieste di rendering.
+
+		Il Controller costituisce il principale punto di accesso alle operazioni applicative offerte
+		alla View.
+	
+	\item \textbf{View}
+		Presenta la visualizzazione all'utente e raccoglie gli input provenienti dai controlli
+		grafici.
+
+		La View gestisce la selezione del frattale, delle palette, dei parametri di visualizzazione 
+		e le operazioni di navigazione.
+
+		Si occupa inoltre della rappresentazione dei risultati e dell'interazione con l'utente durante
+		l'esportazione delle immagini.
+
+\end{itemize}
+
+\subsection*{Coordinamento dei componenti}
+L'interazione tra i componenti segue un flusso basato sulle richieste provenienti dalla View.
+
+Quando l'utente modifica un parametro o esegue un'operazione di navigazione, la View comunica
+l'azione al Controller.
+
+Il Controller quindi aggiorna lo stato della visualizzazione e coordina la generazione di un nuovo 
+risultato.
+
+Il componente responsabile del rendering utilizza la configurazione selezionata per produrre una
+rappresentazione dell'immagine (indipendentemente dalla libreria grafica adottata).
+
+Il risultato viene successivamente presentato dalla View.
+
+Questa organizzazione consente di mantenere separati i dati prodotti dal calcolo e le modalità con 
+cui vengono mostrati all'utente.
+
+La generazione dell'immagine può inoltre essere eseguita senza occupare direttamente il flusso di 
+esecuzione dedicato all'interazione grafica.
+
+La descrizione dettagliata di tale meccanismo è riportata successivamente,  nella sezione dedicata 
+al rendering asincrono.
+
+\subsection*{Punti di ingresso}
+L'implementazione dell'architettura prevede i seguenti componenti principali:
+
+\begin{itemize}
+
+	\item \texttt{FractalModel}, che rappresenta lo stato corrente della visualizzazione;
+	\item \texttt{FractalRenderer}, che produce i dati dell'immagine a partire dai parametri
+		di calcolo;
+	\item \texttt{FractalController}, che coordina lo stato e la generazione dei risultati;
+	\item \texttt{JFXFractalAppGUI}, che realizza l'interfaccia grafica e gestisce le interazioni
+		dell'utente.
+
+\end{itemize}
+
+L'avvio dell'applicazione è affidato a \texttt{FractalViewerApp}, che costituisce il punto di
+ingresso generale del sistema e avvia la GUI.
+
+Le principali relazioni architetturali sono rappresentate in Figura~\ref{fig:architettura-mvc}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.95\textwidth,
+		height=0.75\textheight,
+		keepaspectratio
+	]{./diagrammi/architettura-mvc.pdf}
+	\caption{
+		Architettura MVC di FractalViewer e principali dipendenze tra i componenti.
+	}
+	\label{fig:architettura-mvc}
+\end{figure}
+
+\section{Design dettagliato}
+\label{sec:design-dettagliato}
+
+\subsection{Biagio Fino}
+\label{sec:design-fino}
+
+\subsubsection{Separazione degli algoritmi frattali}
+
+\paragraph{Problema}
+
+Il sistema deve permettere la generazione di differenti insiemi frattali utilizzando
+una procedura comune per la costruzione dell'immagine.
+
+Una soluzione che incorporasse direttamente le regole matematiche di ciascun frattale nel
+componente di rendering comporterebbe una forte dipendenza tra il procedimento di generazione
+dell'immagine e l'algoritmo matematico selezionato.
+
+L'introduzione di nuovi frattali richiederebbe quindi modifiche al codice responsabile della
+generazione dei pixel, aumentando la complessità e il rischio di regressioni.
+
+\paragraph{Soluzione}
+
+Per separare queste responsabilità è stato adottato il design pattern \emph{Strategy}.
+
+L'interfaccia \texttt{FractalCalculator} definisce il contratto comune per la valutazione
+iterativa di un punto del piano complesso.
+
+Le implementazioni concrete, \texttt{MandelbrotCalculator} e \texttt{JuliaCalculator}, 
+forniscono le rispettive regole matematiche.
+
+Il componente \texttt{FractalRenderer} utilizza l'interfaccia \texttt{FractalCalculator}, senza
+dipendere da uno specifico algoritmo.
+
+La generazione dell'immagine rimane dunque indipendente dalla tipologia di frattale selezionata.
+
+La soluzione permette di introdurre ulteriori algoritmi attraverso nuove implementazioni del
+contratto comune, senza modificare la procedura generale di rendering.
+
+Il compromesso introdotto è la presenza di un livello di astrazione aggiuntivo, ritenuto 
+appropriato per favorire l'estensibilità dell'applicazione.
+
+La struttura è rappresentata in Figura~\ref{fig:strategy-calculator}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.85\textwidth
+	]{./diagrammi/strategy-calculator.pdf}
+	\caption{
+		Applicazione del pattern Strategy agli algoritmi di calcolo dei frattali.
+	}
+	\label{fig:strategy-calculator}
+\end{figure}
+
+\subsubsection{Navigazione nel piano complesso}
+
+\paragraph{Problema}
+
+La visualizzazione di un frattale richiede una corrispondenza coerente tra le coordinate
+dell'immagine e quelle del piano complesso.
+
+Le operazioni di zoom e spostamento modificano la regione osservata e devono mantenere tale
+corrispondenza.
+
+Anche il cambiamento della risoluzione introduce un problema: se la scala rimanesse invariata,
+la porzione del piano visualizzata cambierebbe.
+
+\paragraph{Soluzione}
+
+Lo stato della visualizzazione è stato centralizzato in \texttt{FractalModel}, che conserva il centro,
+la scala e le dimensioni dell'immagine.
+
+Le operazioni di navigazione vengono coordinate da \texttt{FractalController}, che aggiorna tali parametri
+mantenendo separata la gestione degli input grafici dalla logica di trasformazione delle coordinate.
+
+In particolare, lo spostamento viene espresso in funzione della distanza percorsa dal puntatore del mouse e della scala
+corrente.
+Lo zoom modifica la scala rispetto al centro della regione osservata.
+
+Per il cambiamento della risoluzione, il Controller adatta la scala in modo da preservare l'intera regione
+precedentemente visibile, eventualmente mostrando dello spazio aggiuntivo.
+
+Questo approccio centralizza le regole di navigazione, evitando di distribuirle fra i differenti componenti
+dell'interfaccia grafica.
+
+Le principali collaborazioni sono illustrate in Figura~\ref{fig:design-navigazione}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.9\textwidth
+	]{./diagrammi/design-navigazione.pdf}
+	\caption{
+		Collaborazione tra i componenti per la gestione della navigazione.
+	}
+	\label{fig:design-navigazione}
+\end{figure}
+
+\subsubsection{Gestione asincrona del rendering}
+
+\paragraph{Problema}
+
+La generazione di un'immagine frattale può richiedere un numero elevato di operazioni matematiche.
+
+Il costo computazionale dipende dalla risoluzione selezionata, dal limite massimo di iterazioni e dalla regione
+del piano osservata.
+
+Eseguire il calcolo nello stesso thread responsabile dell'interazione grafica comporterebbe il blocco temporaneo
+della GUI. \newline
+Inoltre, richieste consecutive di aggiornamento potrebbero produrre risultati non più corrispondenti alla configurazione
+selezionata dall'utente.
+
+\paragraph{Soluzione}
+
+È stato adottato un meccanismo di rendering asincrono che separa la generazione dell'immagine dall'aggiornamento
+dell'interfaccia.
+
+Il Controller permette di preparare una richiesta di rendering acquisendo la configurazione corrente della
+visualizzazione.
+
+L'operazione preparata può essere eseguita successivamente senza risentire delle modifiche apportate alla
+configurazione.
+
+La View coordina l'esecuzione delle richieste e aggiorna l'immagine soltanto quando il risultato più recente è
+disponibile.
+
+Per evitare che una richiesta precedente sovrascriva una visualizzazione aggiornata, ogni rendering è associato a
+un ID progressivo.
+
+Questo meccanismo permette di riconoscere e ignorare i risultati diventati obsoleti.
+La soluzione migliora la responsività della GUI senza richiedere modifica alcuna agli algoritmi matematici.
+
+Le principali interazioni sono illustrate in Figura~\ref{fig:rendering-asincrono}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=\textwidth
+	]{./diagrammi/rendering-asincrono.pdf}
+	\caption{
+		Diagramma di sequenza della gestione asincrona delle richieste di rendering.
+	}
+	\label{fig:rendering-asincrono}
+\end{figure}
+
+\subsection{Tommaso Bedetti}
+\label{sec:design-bedetti}
+
+\subsubsection{Gestione delle palette cromatiche}
+
+\paragraph{Problema}
+
+La rappresentazione grafica di un frattale richiede di associare un colore al risultato del calcolo
+effettuato su ciascun punto.
+
+Il sistema deve consentire l'utilizzo di differenti criteri cromatici, senza modificare gli algoritmi
+matematici responsabili della valutazione dei punti.
+
+Inserire direttamente le regole di colorazione negli algoritmi frattali comporterebbe una duplicazione
+delle responsabilità.
+
+In maniera analoga, concentrare tutte le palette in un'unica procedura di rendering renderebbe più
+complessa l'aggiunta di nuovi criteri cromatici.
+
+\paragraph{Soluzione}
+
+È stato utilizzato il design pattern \emph{Strategy} anche per la gestione delle palette.
+
+L'interfaccia \texttt{ColorPalette} definisce un contratto comune per la conversione del risultato iterativo in un
+colore.
+
+Le implementazioni \texttt{GrayscalePalette} e \texttt{RainbowPalette} forniscono rispettivamente una rappresentazione
+in scala di grigi e una multicolore.
+
+Il componente \texttt{FractalRenderer} utilizza la palette selezionata attraverso l'interfaccia comune, senza conoscere
+il criterio specifico di colorazione.
+
+L'algoritmo matematico e la rappresentazione cromatica risultano così indipendenti.
+
+La principale conseguenza positiva è la possibilità di aggiungere ulteriori palette cromatiche senza alterare il calcolo
+dei frattali.
+
+L'organizzazione è rappresentata in Figura~\ref{fig:strategy-palette}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.85\textwidth
+	]{./diagrammi/strategy-palette.pdf}
+	\caption{
+		Applicazione del pattern Strategy alla gestione delle palette cromatiche.
+	}
+	\label{fig:strategy-palette}
+\end{figure}
+
+\subsubsection{Separazione tra calcolo e presentazione}
+
+\paragraph{Problema}
+
+La rappresentazione di un frattale richiede sia la produzione dei dati dell'immagine, sia la loro presentazione
+all'interno dell'interfaccia grafica.
+
+Affidare entrambe le responsabilità a un unico componente introdurrebbe una dipendenza diretta dalla tecnologia grafica
+utilizzata, rendendo più complessa la verifica del calcolo e l'eventuale modifica dell'interfaccia.
+
+\paragraph{Soluzione}
+
+La generazione dei dati dell'immagine è stata separata dalla loro rappresentazione grafica.
+
+Il componente \texttt{FractalRenderer} produce un array di valori interi ARGB, ciascuno associato a un pixel della
+visualizzazione, senza utilizzare direttamente le API di JavaFX.
+
+La View riceve tali valori e si occupa di rappresentarli sul Canvas attraverso le funzionalità offerte dalla libreria
+grafica.
+
+Questa scelta consente di verificare il comportamento del Renderer indipendentemente dall'interfaccia, mediante test
+automatizzati che controllano, ad esempio, le dimensioni dell'immagine, la disposizione dei pixel e la corretta
+applicazione delle palette cromatiche.
+
+La separazione facilita inoltre la manutenzione e permette di modificare le modalità di presentazione senza intervenire
+sulla logica di generazione dei dati dell'immagine.

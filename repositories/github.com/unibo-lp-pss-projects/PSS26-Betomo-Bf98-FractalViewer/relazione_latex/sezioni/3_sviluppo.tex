@@ -1,0 +1,321 @@
+\chapter{Sviluppo}
+\label{chap:sviluppo}
+
+\section{Testing automatizzato}
+\label{sec:testing}
+
+Il testing automatizzato di FractalViewer è stato realizzato mediante la libreria JUnit, con l'obiettivo di verificare
+la correttezza dei principali componenti dell'applicazione e individuare eventuali regressioni introdotte durante lo 
+sviluppo.
+
+I test si concentrano principalmente sui componenti del Model e sul Controller, per i quali è possibile verificare il
+comportamento in maniera deterministica, senza dipendere dall'interfaccia grafica.
+
+In particolare, sono stati sottoposti a verifica i seguenti componenti:
+
+\begin{itemize}
+
+	\item \textbf{FractalModel}: verifica dei valori iniziali, della corretta modifica dei parametri di 
+		visualizzazione, del ripristino dello stato e del rifiuto di valori non validi.
+	\item \textbf{FractalController}: verifica del coordinamento con il Model e il Renderer, delle operazioni
+		di zoom e spostamento, dell'adattamento della scala al cambiamento di risoluzione e della selezione degli algoritmi
+		e delle palette.
+		Viene inoltre verificata la preparazione di una richiesta di rendering che conserva la risoluzione presente al
+		momento della sua creazione.
+	\item \textbf{FractalRenderer}: verifica delle dimensioni dell'immagine generata, della conversione delle coordinate
+		dei pixel in punti del piano complesso, dell'ordine dei pixel e della corretta applicazione dell'algoritmo frattale
+		e della palette ricevuti.
+	\item \textbf{MandelbrotCalculator e JuliaCalculator}: verifica del numero di iterazioni restituito per punti del
+		piano complesso con comportamento noto, oltre alla gestione dei parametri non validi.
+	\item \textbf{GrayscalePalette e RainbowPalette}: verifica della corrispondenza tra il numero di iterazioni e il
+		colore prodotto, includendo i casi limite.
+
+\end{itemize}
+
+Per isolare il comportamento dei componenti sottoposti a verifica, alcuni test utilizzano implementazioni dummy delle
+interfacce \texttt{FractalCalculator} e \texttt{ColorPalette}.
+Questo permette, ad esempio, di verificare la generazione e la colorazione dei pixel senza dipendere dal comportamento
+matematico di uno specifico frattale.
+
+I test comprendono sia casi di funzionamento ordinario sia verifiche relative a parametri non validi, mediante il
+controllo delle eccezioni attese.
+
+L'interfaccia JavaFX non è invece oggetto di test automatici JUnit, in quanto le interazioni grafiche e il
+comportamento del rendering asincrono richiedono verifiche distinte rispetto a quelle dei componenti applicativi.
+
+\section{Note di sviluppo}
+\label{sec:note-sviluppo}
+
+\subsection{Biagio Fino}
+\label{sec:sviluppo-fino}
+
+\subsubsection{Espressioni lambda nei test}
+
+Nel file \texttt{FractalRendererTest.java}, un'espressione lambda viene utilizzata per fornire un'implementazione
+dummy dell'interfaccia \texttt{FractalCalculator}.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/2340f861e2fa570cc0922e8020dfd79a7b0e2d64/src/test/java/it/unibo/fractalviewer/mvc/model/FractalRendererTest.java\#L46}
+{\texttt{FractalRendererTest.java, riga 46}}.
+
+\begin{lstlisting}[language=Java]
+private final FractalCalculator calculator = 
+        (real, imaginary, maxIterations) -> TEST_MAX_ITERATIONS;
+\end{lstlisting}
+
+La lambda restituisce un valore costante indipendentemente dalle coordinate ricevute. \newline
+Questo permette di verificare il comportamento del Renderer in modo deterministico, isolandolo dalle particolarità
+degli algoritmi frattali.
+
+\subsubsection{Utilizzo dell'interfaccia Supplier}
+
+Nel file \texttt{FractalController.java} viene utilizzata l'interfaccia funzionale \texttt{Supplier} per preparare
+un'operazione di rendering senza eseguirla immediatamente.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/5c463fab67e8ccd96fcc42e253f4be755f33b4f5/src/main/java/it/unibo/fractalviewer/mvc/controller/FractalController.java\#L58-L80}
+{\texttt{FractalController.java, righe 58--80}}.
+
+\begin{lstlisting}[language=Java]
+public Supplier<int[]> prepareRender() {
+	final int width = model.getWidth();
+	final int height = model.getHeight();
+	final double centerX = model.getCenterX();
+	final double centerY = model.getCenterY();
+	final double scale = model.getScale();
+	final int maxIterations = model.getMaxIterations();
+
+	final FractalCalculator calculator = model.getCalculator();
+	final ColorPalette palette = model.getPalette();
+
+	return () -> renderer.render(
+							width,
+							height,
+							centerX,
+							centerY,
+							scale,
+							maxIterations,
+							calculator,
+							palette);
+}
+\end{lstlisting}
+
+Le variabili locali acquisiscono i parametri della visualizzazione prima della creazione dell'operazione.
+La lambda restituita conserva tali riferimenti e valori, e permette di rimandare l'esecuzione del rendering
+al momento in cui viene invocato il metodo \texttt{get()} del \texttt{Supplier}.
+Questo meccanismo consente di separare la preparazione della richiesta dalla sua esecuzione.
+
+\subsubsection{Gestione dei thread con ExecutorService}
+
+Nel file \texttt{JFXFractalAppGUI.java} viene utilizzato un \texttt{ExecutorService} per eseguire le operazioni
+di rendering su un thread separato da quello dedicato all'interfaccia grafica.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/5c463fab67e8ccd96fcc42e253f4be755f33b4f5/src/main/java/it/unibo/fractalviewer/mvc/view/JFXFractalAppGUI.java\#L103-L109}
+{\texttt{JFXFractalAppGUI.java, righe 103--109}}.
+
+\begin{lstlisting}[language=Java]
+private final ExecutorService renderExecutor =
+							Executors.newSingleThreadExecutor(r -> {
+								Thread thread = new Thread(r, "fractal-render");
+								thread.setDaemon(true);
+								return thread;
+							});
+\end{lstlisting}
+
+L'executor gestisce l'esecuzione sequenziale delle operazioni in background attraverso un singolo thread di lavoro.
+
+La configurazione del thread come daemon evita che esso mantenga attiva la JVM dopo la terminazione degli altri thread
+non daemon.
+
+Questa soluzione consente di evitare il blocco della GUI durante il calcolo dei frattali, mantenendo centralizzata la
+gestione delle operazioni asincrone.
+
+\subsubsection{Gestione dei risultati asincroni}
+
+Nel file \texttt{JFXFractalAppGUI.java} la classe generica \texttt{Task} di JavaFX viene utilizzata per eseguire il
+calcolo dell'immagine in background.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/5c463fab67e8ccd96fcc42e253f4be755f33b4f5/src/main/java/it/unibo/fractalviewer/mvc/view/JFXFractalAppGUI.java\#L431-L448}
+{\texttt{JFXFractalAppGUI.java, righe 431--448}}.
+
+\begin{lstlisting}[language=Java]
+Task<int[]> task = new Task<>() {
+	@Override
+	protected int[] call() {
+		return operation.get();
+	}
+};
+
+currentRenderTask = task;
+
+task.setOnSucceeded(event -> {
+	if (version == renderVersion) {
+		renderFractal(canvas, task.getValue());
+		exportButton.setDisable(false);
+	}
+});
+\end{lstlisting}
+
+Il metodo \texttt{call()} esegue l'operazione di rendering precedentemente preparata.
+
+Al completamento del Task, la callback registrata tramite \texttt{setOnSucceeded()} viene
+eseguita sul JavaFX Application Thread, consentendo di aggiornare il Canvas in sicurezza.
+
+Il controllo tra l'identificativo della richiesta e quello corrente permette inoltre di ignorare 
+i risultati diventati obsoleti.
+
+L'utilizzo delle callback evita di dover attendere sincronicamente il completamento del calcolo sul thread
+della GUI.
+
+\subsection{Tommaso Bedetti}
+\label{sec:sviluppo-bedetti}
+
+\subsubsection{Personalizzazione delle ComboBox}
+
+Nel file \texttt{JFXFractalAppGUI.java} viene utilizzata una \texttt{ComboBox} generica per consentire la
+selezione delle palette cromatiche disponibili.
+
+La rappresentazione degli elementi dell'elenco viene personalizzata attraverso il metodo 
+\texttt{setCellFactory()}.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/5c463fab67e8ccd96fcc42e253f4be755f33b4f5/src/main/java/it/unibo/fractalviewer/mvc/view/JFXFractalAppGUI.java\#L252-L260}
+{\texttt{JFXFractalAppGUI.java, righe 252--260}}.
+
+\begin{lstlisting}[language=Java]
+paletteType.setCellFactory(
+		list -> new javafx.scene.control.ListCell<>()
+		{
+				@Override 
+				protected void updateItem(ColorPalette palette, boolean empty)
+				{
+						super.updateItem(palette, empty);
+						setText(empty || palette == null ? null : palette.getName());
+				}
+		}
+);
+\end{lstlisting}
+
+L'utilizzo di una classe anonima permette di ridefinire il metodo \texttt{updateItem()},
+personalizzando la rappresentazione degli oggetti contenuti nella ComboBox.
+
+L'interfaccia visualizza così il nome della palette, mantenendo come elemento selezionato l'oggetto corrispondente.
+
+\subsubsection{Conversione cromatica tramite HSB}
+
+Nel file \texttt{RainbowPalette.java} viene utilizzata la classe \texttt{Color} della libreria Java2D per convertire
+una rappresentazione cromatica HSB in un valore RGB.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/5c463fab67e8ccd96fcc42e253f4be755f33b4f5/src/main/java/it/unibo/fractalviewer/mvc/model/RainbowPalette.java\#L26-L35}
+{\texttt{RainbowPalette.java, righe 26--35}}.
+
+\begin{lstlisting}[language=Java]
+@Override
+public int colorFor(final int iterations, final int maxIterations) {
+    if (iterations >= maxIterations) {
+        return BLACK;
+    }
+
+    final float hue = (float) iterations / maxIterations;
+
+    return Color.HSBtoRGB(hue, SATURATION, BRIGHTNESS);
+}
+\end{lstlisting}
+
+La tonalità viene determinata normalizzando il numero di iterazioni rispetto al limite massimo impostato.
+Il metodo \texttt{HSBtoRGB()} converte quindi i parametri cromatici in un valore intero che rappresenta il colore dei
+pixel.
+
+Questo permette di generare una gradazione multicolore senza implementare manualmente la conversione tra modelli
+cromatici.
+
+\subsubsection{Esportazione delle immagini}
+
+Nel file \texttt{JFXFractalAppGUI.java} vengono utilizzate le API di JavaFX e Java2D per esportare l'immagine del
+frattale in formato PNG.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/5c463fab67e8ccd96fcc42e253f4be755f33b4f5/src/main/java/it/unibo/fractalviewer/mvc/view/JFXFractalAppGUI.java\#L366-L383}
+{\texttt{JFXFractalAppGUI.java, righe 366--383}}.
+
+\begin{lstlisting}[language=Java]
+final WritableImage image = new WritableImage(
+    (int) canvas.getWidth(),
+    (int) canvas.getHeight()
+    );
+
+canvas.snapshot(null, image);
+
+try {
+  ImageIO.write(
+      SwingFXUtils.fromFXImage(image, null),
+      "png",
+      file
+      );
+  logArea.appendText("Frattale esportato correttamente.\n");
+} catch (final IOException ex) {
+  logArea.appendText("Errore durante l'esportazione: " + ex + NEW_LINE);
+  LOGGER.log(Level.SEVERE, "Errore durante l'esportazione.", ex);
+}
+\end{lstlisting}
+
+Il metodo \texttt{snapshot()} acquisisce il contenuto del Canvas in un oggetto \texttt{WritableImage}.
+
+La classe \texttt{SwingFXUtils} permette di convertire l'immagine JavaFX in una rappresentazione compatibile
+con Java2D.
+
+Infine, \texttt{ImageIO.write()} scrive il risultato in formato PNG, mentre la gestione dell'eccezione 
+\texttt{IOException} permette di intercettare eventuali errori durante il salvataggio.
+
+\subsubsection{Calcolo dell'insieme di Julia}
+
+Nel file \texttt{JuliaCalculator.java} viene implementato il procedimento iterativo utilizzato per determinare
+il comportamento dei punti dell'insieme di Julia.
+
+Permalink snippet: 
+\href{https://github.com/bf98/PSS26-FractalViewer/blob/5c463fab67e8ccd96fcc42e253f4be755f33b4f5/src/main/java/it/unibo/fractalviewer/mvc/model/JuliaCalculator.java\#L79-L93}
+{\texttt{JuliaCalculator.java, righe 79--93}}.
+
+\begin{lstlisting}[language=Java]
+while (iterations < maxIterations) {
+			double nextReal = zReal * zReal - zImaginary * zImaginary + cReal;
+			double nextImaginary = 2.0 * zReal * zImaginary + cImaginary;
+
+			zReal = nextReal;
+			zImaginary = nextImaginary;
+			iterations++;
+
+			if (zReal * zReal + zImaginary * zImaginary > ESCAPE_RADIUS_SQUARED) {
+				break;
+			}
+		}
+\end{lstlisting}
+
+L'algoritmo applica iterativamente la successione complessa $z_{n+1}=z_n^2+c$, rappresentando
+separatamente la parte reale e quella immaginaria.
+Il calcolo termina quando viene raggiunto il numero massimo di iterazioni oppure quando il modulo al quadrato
+del valore corrente supera la soglia di fuga.
+
+L'utilizzo del modulo al quadrato permette di evitare il calcolo della radice quadrata a ogni iterazione, riducendo il
+costo computazionale.
+
+\section{Risorse e strumenti di supporto allo sviluppo}
+\label{sec:risorse-supporto}
+
+Durante lo sviluppo di FractalViewer, strumenti basati su LLM sono stati utilizzati come strumenti di supporto per la 
+valutazione di alcune soluzioni implementative e la risoluzione di errori. \newline
+Un ambito significativo ha riguardato il rendering asincrono, per il quale sono state analizzate soluzioni basate
+sull'utilizzo di \texttt{Task}, \texttt{ExecutorService} e \texttt{Supplier}.
+
+Ulteriori attività di supporto hanno riguardato la definizione di casi di test JUnit, la documentazione Javadoc e
+la risoluzione di problemi di configurazione Gradle.
+
+Come riferimenti tecnici sono state inoltre considerate le documentazioni ufficiali di Java, JavaFX e JUnit.
+
+Per quanto riguarda i frattali e i relativi algoritmi di generazione, sono state consultate le pagine Wikipedia dedicate
+agli insiemi di Mandelbrot e Julia, oltre a un
+\href{https://lodev.org/cgtutor/juliamandelbrot.html}
+{\texttt{tutorial dedicato}}.

@@ -1,0 +1,88 @@
+\appendix
+\chapter{Guida utente}
+
+\section{Avvio dell'applicazione}
+
+L'applicazione richiede un JDK installato.
+Dalla cartella principale del progetto si avvia con:
+
+\begin{verbatim}
+./gradlew run          (Linux)
+gradlew.bat run        (Windows)
+\end{verbatim}
+
+Si apre la finestra \emph{FractalViewer}, che mostra il frattale di
+Mandelbrot con la palette Grayscale, a una risoluzione di $640 \times 480$
+pixel e con 100 iterazioni massime.
+
+\section{La finestra principale}
+
+La finestra è divisa in tre zone:
+
+\begin{itemize}
+  \item \textbf{Canvas (al centro)}: mostra il frattale. Se la
+        risoluzione è più grande dello spazio disponibile compaiono le
+        barre di scorrimento.
+  \item \textbf{Pannello laterale (a destra)}: contiene, dall'alto, il
+        numero massimo di iterazioni, i pulsanti per applicare la
+        risoluzione, esportare l'immagine e ripristinare la posizione
+        iniziale, i due campi per larghezza e altezza e, in fondo,
+        l'area di testo con i messaggi del programma.
+  \item \textbf{Barra in basso}: due menu a tendina per scegliere il
+        frattale (Mandelbrot o Julia) e la palette cromatica (Grayscale o
+        Rainbow).
+\end{itemize}
+
+\begin{figure}[h] \centering
+  \includegraphics[width=\linewidth]{img/main_win.png}
+  \caption{La finestra principale di FractalViewer.}
+\end{figure}
+
+\section{Funzionalità principali}
+
+\subsection{Esplorare il frattale}
+
+\begin{itemize}
+  \item \textbf{Zoom}: si usa la rotellina del mouse sopra il canvas.
+        Scorrendo in avanti si ingrandisce, scorrendo indietro si
+        riduce.
+  \item \textbf{Spostamento}: si tiene premuto il tasto sinistro del
+        mouse sul canvas e si trascina.
+  \item \textbf{Ripristino}: il pulsante \emph{Resetta la navigazione
+        del frattale alla posizione iniziale} riporta zoom e posizione
+        alla vista di partenza.
+\end{itemize}
+
+\subsection{Scegliere frattale e palette}
+
+Dai menu a tendina in basso si seleziona il frattale e la palette. Il
+canvas si ridisegna subito dopo ogni scelta e l'area di testo riporta
+la voce selezionata.
+
+\subsection{Impostare il numero di iterazioni}
+
+Nel campo \emph{Iterazioni massime} si inserisce un valore tra 100 e 1000
+(con le frecce si varia di 50 alla volta, ma si può anche digitare) e si
+preme \emph{Applica iterazioni}. Un valore più alto mostra più dettagli
+vicino ai bordi del frattale, ma richiede più tempo di calcolo.
+
+\subsection{Cambiare la risoluzione}
+
+Si scrivono larghezza e altezza in pixel nei due campi, come numeri
+interi positivi, e si preme \emph{Applicare la risoluzione}. Il prodotto
+tra larghezza e altezza non può superare 10 milioni di pixel. In caso di
+valori non validi, l'area di testo mostra un messaggio e la risoluzione
+non cambia.
+
+\subsection{Esportare l'immagine}
+
+Il pulsante \emph{Esportare il frattale} apre una finestra di
+selezione del file, con nome predefinito \texttt{fractal.png}. L'immagine
+salvata è in formato PNG e ha la stessa risoluzione del canvas. L'esito
+(o l'eventuale errore) compare nell'area di testo.
+
+\section{Messaggi del programma}
+
+L'area di testo in basso a destra riporta l'esito di ogni operazione, per
+esempio il frattale o la palette selezionati, il completamento
+dell'esportazione o il motivo per cui un valore è stato rifiutato.

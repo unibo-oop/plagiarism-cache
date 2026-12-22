@@ -1,0 +1,78 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	urlcolor=blue,
+	citecolor=black
+}
+
+\lstdefinestyle{java}{
+	language=Java,
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\color{blue!60!black},
+	commentstyle=\color{gray},
+	stringstyle=\color{red!55!black},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	numbersep=8pt,
+	breaklines=true,
+	breakatwhitespace=true,
+	showstringspaces=false,
+	frame=single,
+	tabsize=4,
+	keepspaces=true,
+	columns=fullflexible,
+	captionpos=b
+}
+\lstset{style=java}
+
+\begin{document}
+
+\begin{titlepage}
+	\centering
+
+	{\Large Relazione di progetto\par}
+	\vspace{2cm}
+
+	{\Huge\bfseries FractalViewer\par}
+	\vspace{0.5cm}
+
+	{\Large Visualizzazione interattiva di frattali\par}
+	\vfill
+
+	{\large Autori: Bedetti Tommaso, Fino Biagio\par}
+	\vspace{1cm}
+
+	{\large Corso di Progettazione e Sviluppo del Software\par}
+	\vfill
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{sezioni/1_analisi}
+\input{sezioni/2_design}
+\input{sezioni/3_sviluppo}
+\input{sezioni/4_conclusioni}
+
+\appendix
+\input{sezioni/5_guida-utente}
+
+\end{document}

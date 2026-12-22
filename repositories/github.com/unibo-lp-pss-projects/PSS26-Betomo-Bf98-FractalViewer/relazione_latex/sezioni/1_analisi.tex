@@ -1,0 +1,188 @@
+\chapter{Analisi}
+\label{chap:analisi}
+
+\section{Descrizione e requisiti}
+\label{sec:descrizione-requisiti}
+
+FractalViewer è un'applicazione per la generazione, la visualizzazione
+e l'esplorazione interattiva di frattali.
+
+Un frattale è un oggetto matematico che può presentare strutture geometriche
+complesse e dettagli osservabili a differenti scale.
+Alcuni frattali possono essere rappresentati mediante l'applicazione ripetuta di 
+determinate operazioni matematiche ai punti del piano complesso.
+
+L'obiettivo di FractalViewer è consentire all'utente di esplorare tali 
+rappresentazioni attraverso un'interfaccia grafica (GUI), senza dover effettuare
+manualmente i calcoli necessari alla generazione delle immagini.
+
+L'applicazione permette attualmente di visualizzare due tipologie di frattali: l'insieme di Mandelbrot
+e l'insieme di Julia.
+
+L'utente può selezionare il frattale da osservare e navigare nella rappresentazione mediante
+operazioni di ingrandimento/riduzione (zoom-in/zoom-out) e spostamento (panning).
+
+Lo spostamento permette di modificare la porzione del piano complesso osservata, mentre lo zoom
+consente di esplorare regioni di dimensioni differenti e di analizzarne i dettagli.
+
+La visualizzazione può essere personalizzata modificando il numero massimo di iterazioni
+utilizzato per il calcolo e la risoluzione dell'immagine.
+
+È inoltre possibile selezionare differenti palette di colore, in modo da rappresentare graficamente
+i risultati del calcolo mediante differenti colori.
+
+Infine, l'applicazione consente di esportare la visualizzazione corrente come file immagine.
+
+\subsection*{Requisiti funzionali}
+I requisiti funzionali descrivono le operazioni che l'utente deve poter effettuare attraverso
+l'applicazione:
+
+\begin{itemize}
+
+	\item \textbf{Visualizzazione dei frattali.}
+		L'applicazione deve permettere la generazione e la visualizzazione dell'insieme di 
+		Mandelbrot e dell'insieme di Julia.
+	\item \textbf{Selezione del frattale.}
+		L'utente deve poter selezionare il tipo di frattale da visualizzare tra quelli disponibili.
+	\item \textbf{Navigazione nel piano complesso.}
+		L'utente deve poter modificare la regione osservata attraverso operazioni di zoom e
+		di spostamento della visualizzazione.
+	\item \textbf{Ripristino della navigazione.}
+		L'applicazione deve permettere di riportare la visualizzazione alla posizione e alla scala
+		iniziali.
+	\item \textbf{Configurazione delle iterazioni.}
+		L'utente deve poter modificare il numero massimo di iterazioni utilizzato nella generazione
+		del frattale.
+	\item \textbf{Configurazione della risoluzione.}
+		L'utente deve poter modificare larghezza e altezza dell'immagine visualizzata.
+		Il cambiamento della risoluzione deve preservare la regione precedentemente osservata,
+		eventualmente mostrando porzioni aggiuntive del piano.
+	\item \textbf{Selezione della palette di colore.}
+		L'utente deve poter scegliere tra due differenti criteri di colorazione:
+		una palette in scala di grigi e una palette multicolore.
+	\item \textbf{Esportazione della visualizzazione.}
+		L'applicazione deve permettere di salvare la visualizzazione come file immagine.
+	\item \textbf{Feedback utente.}
+		L'interfaccia deve fornire riscontri sulle principali operazioni effettuate e segnalare
+		eventuali parametri non validi o errori di esportazione.
+
+\end{itemize}
+
+\subsection*{Requisiti non funzionali}
+I requisiti non funzionali descrivono le caratteristiche qualitative che l'applicazione
+deve soddisfare.
+
+\begin{itemize}
+
+	\item \textbf{Usabilità.}
+		L'interfaccia deve permettere di accedere alle principali funzionalità attraverso
+		controlli grafici semplici e comprensibili.
+	\item \textbf{Responsività.}
+		Le operazioni di generazione delle immagini non devono impedire all'utente di interagire
+		con l'interfaccia durante il calcolo.
+	\item \textbf{Coerenza della visualizzazione.}
+		L'immagine mostrata deve corrispondere alla configurazione più recente richiesta dall'utente,
+		evitando che risultati precedenti sostituiscano quelli aggiornati.
+	\item \textbf{Correttezza della navigazione.}
+		Le operazioni di zoom e spostamento devono preservare una corrispondenza coerente tra la 
+		posizione dei pixel e i punti del piano complesso.
+	\item \textbf{Validazione dei parametri.}
+		Il sistema deve impedire l'utilizzo di parametri non validi, come una risoluzione non positiva.
+
+\end{itemize}
+
+La precisione delle rappresentazioni è limitata dalla natura numerica del calcolo e dal numero finito
+di iterazioni effettuate.
+
+In particolare, ingrandimenti molto elevati possono comportare una perdita di precisione e richiedere
+dunque tecniche numeriche più avanzate.
+
+Analogamente, l'aumento della risoluzione e del numero massimo di iterazioni può comportare un incremento
+significativo del tempo necessario alla generazione dell'immagine.
+
+\section{Modello del dominio}
+\label{sec:modello-dominio}
+
+Il dominio applicativo di FractalViewer riguarda la rappresentazione grafica di insiemi frattali definiti
+sul piano complesso.
+
+Il piano complesso è costituito dall'insieme dei numeri complessi, ciascuno identificato da una parte reale
+e da una parte immaginaria.
+
+La rappresentazione di un frattale richiede l'osservazione di una determinata regione del piano complesso.
+
+Tale regione è individuata da una posizione centrale e da una scala di osservazione.
+La scala stabilisce la corrispondenza tra le distanze nell'immagine e quelle nel piano complesso,
+consentendo di osservare differenti porzioni del frattale mediante operazioni di ingrandimento e 
+spostamento.
+
+Una visualizzazione rappresenta un insieme frattale all'interno di una regione selezionata, utilizzando
+una determinata risoluzione e un criterio di colorazione.
+
+La regione osservata viene campionata associando a ciascun pixel dell'immagine un punto del piano
+complesso.
+Ogni punto viene valutato secondo la regola matematica che caratterizza il frattale considerato.
+
+Per gli insiemi di Mandelbrot e Julia viene considerata la successione:
+
+\begin{equation}
+	z_{n+1} = z_n^2 + c
+\end{equation}
+
+dove $z_n$ e $c$ sono numeri complessi.
+
+Nel caso dell'insieme di Mandelbrot, il valore iniziale è $z_0 = 0$, mentre $c$ corrisponde al
+punto del piano complesso considerato.
+Nel caso dell'insieme di Julia, invece, il valore iniziale corrisponde al punto osservato, 
+mentre $c$ è una costante complessa prefissata.
+
+La valutazione di un punto consiste nell'analizzare il comportamento della successione entro un numero
+massimo di iterazioni.
+
+Il numero di iterazioni ottenuto viene utilizzato per determinare il colore associato al punto attraverso
+una palette cromatica.
+
+La palette definisce quindi una corrispondenza tra il risultato della valutazione iterativa e il colore
+utilizzato nella rappresentazione.
+
+Gli elementi fondamentali del dominio sono i seguenti:
+\begin{description}
+
+	\item[Frattale.]
+		Insieme matematico da rappresentare, caratterizzato da una specifica regola di valutazione 
+		dei punti del piano complesso.
+	\item[Regione complessa.]
+		Porzione del piano complesso individuata da un centro e da una scala di osservazione.
+	\item[Punto complesso.]
+		Posizione del piano identificata da una parte reale e una immaginaria.
+	\item[Palette cromatica.]
+		Criterio di assegnazione dei colori in funzione del risultato ottenuto dalla
+		valutazione iterativa dei punti.
+	\item[Visualizzazione.]
+		Rappresentazione grafica di un frattale all'interno di una regione complessa,
+		secondo una determinata risoluzione e una palette cromatica.
+
+\end{description}
+
+Una valutazione è quindi associata a un frattale, a una regione del piano complesso
+e a una palette cromatica.
+
+La regione individua i punti complessi che possono essere campionati, mentre il frattale
+definisce il criterio matematico con cui tali punti vengono valutati.
+
+Il risultato della valutazione viene successivamente interpretato dalla palette per determinare
+il colore corrispondente.
+
+Le relazioni tra queste entità sono rappresentate nel diagramma UML di 
+Figura~\ref{fig:modello-dominio}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[
+		width=0.95\textwidth
+	]{./diagrammi/modello-dominio.pdf}
+	\caption{
+		Modello del dominio di FractalViewer e relazioni tra le entità concettuali.
+	}
+	\label{fig:modello-dominio}
+\end{figure}

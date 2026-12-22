@@ -1,0 +1,50 @@
+\chapter{Commenti finali}
+\label{chap:commenti-finali}
+
+\section{Autovalutazione e lavori futuri}
+\label{sec:autovalutazione}
+
+\subsection{Biagio Fino}
+\label{sec:autovalutazione-fino}
+
+Lo sviluppo di questo progetto ha rappresentato un'opportunità per approfondire la progettazione
+di un'applicazione strutturata secondo l'architettura MVC.
+
+In particolare, il lavoro svolto ha permesso di mettere in pratica le competenze relative alla 
+separazione delle responsabilità, all'utilizzo di interfacce e all'organizzazione dei componenti
+responsabili del calcolo matematico.
+
+Una delle principali difficoltà ha riguardato la gestione della navigazione nel piano complesso, soprattutto
+per quanto riguarda il mantenimento della coerenza tra centro, scala e risoluzione della visualizzazione.
+
+Un ulteriore aspetto significativo è stato lo sviluppo del rendering asincrono, in quanto ha richiesto di affrontare
+la separazione tra calcolo dell'immagine e aggiornamento della GUI.
+
+Tra i possibili sviluppi futuri si possono individuare la parallelizzazione del calcolo dei pixel dell'immagine 
+(in maniera da sfruttare maggiormente le risorse disponibili) e l'introduzione di meccanismi di interruzione delle
+operazioni di rendering obsolete.
+
+\subsection{Tommaso Bedetti}
+\label{sec:autovalutazione-bedetti}
+Mi sono occupato principalmente del lato front-end dell'applicazione, ovverosia: la realizzazione dell'interfaccia grafica in JavaFX 
+(layout, canvas e controlli), la configurazione dei parametri di visualizzazione (risoluzione e numero di iterazioni), la selezione 
+dei frattali e delle palette cromatiche e l'esportazione del frame visualizzato in formato PNG. 
+
+Ho inoltre implementato il calcolo dell'insieme di Julia e le palette di colori. 
+Il progetto mi ha permesso di approfondire la progettazione front-end, bilanciando l'aspetto funzionale con la User Experience. 
+Ha inoltre richiesto di pianificare una separazione adeguata delle responsabilità e di sviluppare in modo distinto le conoscenze acquisite, 
+alternando così lavoro di gruppo e lavoro individuale e permettendo di migliorare sia la cooperazione che l'autonomia.
+
+L'ostacolo più complesso è stato l'implementazione delle palette cromatiche, in particolare la definizione della corrispondenza tra il numero 
+di iterazioni e il colore assegnato ai pixel, e la loro integrazione con la selezione effettuata dall'utente,
+in modo che ogni modifica fosse applicata correttamente alla visualizzazione. 
+Per quanto riguarda il risultato finale, ci sono alcuni limiti. Il parametro $c$ di Julia non può essere modificato dall'utente e 
+usa un valore predefinito. 
+La scelta del frattale usa delle stringhe nel menu a tendina, una soluzione meno sicura di un tipo enumerativo, 
+perché un errore di scrittura non verrebbe segnalato in fase di compilazione. 
+Infine, la classe della View contiene metodi particolarmente estesi, che concentrano diverse responsabilità legate alla costruzione 
+e alla gestione dell'interfaccia e ne rendono più faticose la lettura e la manutenzione.
+
+Se il progetto venisse portato avanti, sarebbe utile rendere il parametro $c$ configurabile direttamente dalla GUI, 
+così da esplorare differenti insiemi di Julia, introdurre ulteriori frattali, come Burning Ship, e suddividere la View in componenti più piccoli, per
+migliorarne leggibilità e manutenibilità.
