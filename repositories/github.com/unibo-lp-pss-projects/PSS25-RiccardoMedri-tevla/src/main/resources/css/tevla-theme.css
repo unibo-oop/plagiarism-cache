@@ -1,0 +1,458 @@
+/*
+ * Tema unico di Tévla — minimal ed elegante.
+ *
+ * Palette VINCOLANTE: si usano ESCLUSIVAMENTE questi colori. JavaFX non
+ * supporta le CSS custom properties "--nome" (sintassi web): si usano i
+ * looked-up colors "-nome", con gli stessi valori hex letterali. Definiti su
+ * .root, cascano su tutte le schermate che applicano questo foglio.
+ *
+ * Regole: oro (-tevla-accent) SOLO per turno attivo e modalità selezionata;
+ * teal (-tevla-special) SOLO per la fase Acey-Deucey; pedine sempre con bordo
+ * di contrasto; hex fissi, nessuna inversione; titolo serif, UI sans.
+ */
+
+.root {
+    -tevla-bg-app: #131C26;
+    -tevla-board: #1B2A3A;
+    -tevla-point-light: #D8CFBE;
+    -tevla-point-dark: #44586B;
+    -tevla-checker-light: #F0EBE0;
+    -tevla-checker-dark: #20262D;
+    -tevla-text: #ECE8E1;
+    -tevla-text-muted: #9FAAB5;
+    -tevla-accent: #C9A24B;
+    -tevla-special: #4DA08A;
+    -tevla-success: #3FA34D;
+    -tevla-danger: #C0392B;
+    -tevla-checker-light-border: #8A8275;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
+}
+
+
+.splash-root {
+    -fx-background-color: linear-gradient(to bottom, -tevla-bg-app, -tevla-board);
+}
+
+.splash-title {
+    -fx-font-family: "Cormorant Garamond", "EB Garamond", "Garamond", serif;
+    -fx-font-size: 76px;
+    -fx-text-fill: -tevla-text;
+}
+
+.splash-subtitle {
+    -fx-font-size: 16px;
+    -fx-font-style: italic;
+    -fx-text-fill: -tevla-text-muted;
+}
+
+.splash-prompt {
+    -fx-font-size: 15px;
+    -fx-text-fill: -tevla-text-muted;
+}
+
+.splash-separator {
+    -fx-background-color: -tevla-point-dark;
+    -fx-background-radius: 2;
+}
+
+.mode-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -tevla-text-muted;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -tevla-text;
+    -fx-font-size: 15px;
+    -fx-padding: 10 26 10 26;
+    -fx-cursor: hand;
+}
+
+.mode-button:hover,
+.mode-button:focused {
+    -fx-border-color: -tevla-accent;
+    -fx-text-fill: -tevla-accent;
+}
+
+.mode-button:pressed,
+.mode-button.selected {
+    -fx-background-color: -tevla-accent;
+    -fx-text-fill: -tevla-bg-app;
+    -fx-border-color: -tevla-accent;
+}
+
+
+.gameover-root {
+    -fx-background-color: linear-gradient(to bottom, -tevla-bg-app, -tevla-board);
+}
+
+.gameover-title {
+    -fx-font-family: "Cormorant Garamond", "EB Garamond", "Garamond", serif;
+    -fx-font-size: 48px;
+    -fx-text-fill: -tevla-text;
+}
+
+.gameover-winner {
+    -fx-font-size: 22px;
+    -fx-text-fill: -tevla-text;
+}
+
+.board-surface {
+    -fx-background-color: -tevla-board;
+}
+
+.point-light {
+    -fx-fill: -tevla-point-light;
+}
+
+.point-dark {
+    -fx-fill: -tevla-point-dark;
+}
+
+.checker-dark {
+    -fx-fill: -tevla-checker-dark;
+    -fx-stroke: -tevla-text;
+    -fx-stroke-width: 1.5;
+}
+
+.checker-light {
+    -fx-fill: -tevla-checker-light;
+    -fx-stroke: -tevla-checker-light-border;
+    -fx-stroke-width: 1.5;
+}
+
+.turn-active {
+    -fx-border-color: -tevla-accent;
+    -fx-border-width: 2;
+}
+
+.phase-acey-deucey {
+    -fx-border-color: -tevla-special;
+    -fx-border-width: 2;
+}
+
+.point-cell.legal-target {
+    -fx-border-color: -tevla-accent;
+    -fx-effect: dropshadow(gaussian, -tevla-accent, 8, 0.35, 0, 0);
+}
+
+
+/* ── Schermata di gioco interattiva ─────────────────────────────────────── */
+
+.game-root {
+    -fx-background-color: linear-gradient(to bottom, -tevla-bg-app, -tevla-board);
+}
+
+/* Pillola con l'indicatore di turno: sfondo appena schiarito rispetto al tavolo,
+   per separarla dal resto senza introdurre nuovi colori fuori palette. */
+.turn-chip {
+    -fx-background-color: derive(-tevla-board, 22%);
+    -fx-background-radius: 16;
+    -fx-padding: 5 14 5 12;
+}
+
+.info-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -tevla-text-muted;
+}
+
+.info-value {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -tevla-text;
+}
+
+.board-frame {
+    -fx-background-color: -tevla-board;
+    -fx-border-color: -tevla-point-dark;
+    -fx-border-width: 2;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+}
+
+/* Solo quando il giocatore deve muovere le pedine il bordo diventa giallo;
+   durante l'attesa del lancio resta neutro. */
+.board-frame:move-required {
+    -fx-border-color: -tevla-accent;
+}
+
+/* Casella punto: rettangolo neutro con bordo trasparente, così la selezione
+   (oro) e l'hover non spostano il layout. */
+.point-cell {
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-border-color: transparent;
+    -fx-border-width: 2.5;
+}
+
+.point-cell-light { -fx-background-color: -tevla-point-light; }
+.point-cell-dark  { -fx-background-color: -tevla-point-dark; }
+
+.point-cell.selectable:hover {
+    -fx-border-color: -tevla-accent;
+    -fx-cursor: hand;
+}
+
+/* Oro per la sorgente selezionata: coerente con la regola "oro = selezione". */
+.point-cell.point-selected {
+    -fx-border-color: -tevla-accent;
+}
+
+.point-number {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.point-number-on-light { -fx-text-fill: -tevla-board; }
+.point-number-on-dark  { -fx-text-fill: -tevla-text; }
+
+.checker-overflow {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -tevla-text;
+}
+
+.divider-bar {
+    -fx-background-color: -tevla-accent;
+    -fx-background-radius: 3;
+}
+
+.side-panel {
+    -fx-background-color: -tevla-board;
+    -fx-border-color: -tevla-point-dark;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+/* Card interne al pannello: raggruppano aree e azioni con uno stacco visivo
+   leggero rispetto al pannello, senza bisogno di titoli. */
+.side-card {
+    -fx-background-color: derive(-tevla-board, 12%);
+    -fx-border-color: -tevla-point-dark;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+}
+
+.area-line {
+    -fx-font-size: 13px;
+    -fx-text-fill: -tevla-text;
+}
+
+/* Dadi: faccia chiara con pip scuri e bordo oro, ben leggibili nell'header. */
+.dice-chip {
+    -fx-padding: 2 4 2 4;
+}
+
+.die-face {
+    -fx-background-color: -tevla-checker-light;
+    -fx-background-radius: 8;
+    -fx-border-color: -tevla-accent;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+}
+
+.die-pip {
+    -fx-fill: -tevla-checker-dark;
+}
+
+.action-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -tevla-text-muted;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -tevla-text;
+    -fx-font-size: 13px;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.action-button:hover {
+    -fx-border-color: -tevla-accent;
+    -fx-text-fill: -tevla-accent;
+}
+
+.action-button:disabled {
+    -fx-opacity: 0.4;
+}
+
+/* Pulsante primario (lancio dadi): pieno oro, come accento d'azione. */
+.roll-button {
+    -fx-background-color: -tevla-accent;
+    -fx-text-fill: -tevla-bg-app;
+    -fx-border-color: -tevla-accent;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.roll-button:disabled {
+    -fx-opacity: 0.4;
+}
+
+/* Conferma giocata: verde translucido, distinto dal verde pieno di "Salva". */
+.confirm-button {
+    -fx-background-color: rgba(63, 163, 77, 0.6);
+    -fx-text-fill: -tevla-text;
+    -fx-border-color: -tevla-success;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.confirm-button:hover {
+    -fx-background-color: rgba(63, 163, 77, 0.8);
+    -fx-border-color: derive(-tevla-success, -12%);
+}
+
+.confirm-button:disabled {
+    -fx-opacity: 0.4;
+}
+
+/* Annulla mossa: rosso translucido, distinto dal rosso pieno di "Esci".
+   Si appoggia a .action-button per layout/padding e ne sovrascrive i colori. */
+.undo-button {
+    -fx-background-color: rgba(192, 57, 43, 0.6);
+    -fx-text-fill: -tevla-text;
+    -fx-border-color: -tevla-danger;
+}
+
+.undo-button:hover {
+    -fx-background-color: rgba(192, 57, 43, 0.8);
+    -fx-text-fill: -tevla-text;
+    -fx-border-color: -tevla-danger;
+}
+
+/* Acey-Deucey: teal (-tevla-special), riservato a questa fase. */
+.acey-box {
+    -fx-border-color: -tevla-special;
+    -fx-border-width: 1.4;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10;
+}
+
+.acey-label {
+    -fx-text-fill: -tevla-special;
+    -fx-font-weight: bold;
+}
+
+.declare-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -tevla-special;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -tevla-special;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+
+.declare-button:hover {
+    -fx-background-color: -tevla-special;
+    -fx-text-fill: -tevla-bg-app;
+}
+
+.hint-label {
+    -fx-text-fill: -tevla-accent;
+    -fx-font-size: 13px;
+}
+
+/* Uscita dalla partita: rosso pieno, distinto dalle azioni di gioco. */
+.exit-button {
+    -fx-background-color: -tevla-danger;
+    -fx-text-fill: -tevla-text;
+    -fx-border-color: -tevla-danger;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.exit-button:hover {
+    -fx-background-color: derive(-tevla-danger, -12%);
+    -fx-border-color: derive(-tevla-danger, -12%);
+}
+
+.message-label {
+    -fx-text-fill: -tevla-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* Salvataggio partita: verde pieno (azione positiva), distinto dall'uscita
+   (rosso) e senza invadere oro (turno) o teal (Acey-Deucey). */
+.save-button {
+    -fx-background-color: -tevla-success;
+    -fx-text-fill: -tevla-text;
+    -fx-border-color: -tevla-success;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.save-button:hover {
+    -fx-background-color: derive(-tevla-success, -12%);
+    -fx-border-color: derive(-tevla-success, -12%);
+}
+
+/* ── Drag & drop ─────────────────────────────────────────────────────────── */
+
+/* Bersaglio sotto il cursore durante il trascinamento: oro, coerente con la
+   regola "oro = selezione/azione". Si distingue dalla sorgente selezionata
+   (bordo oro statico) grazie all'alone luminoso. */
+.point-cell.drag-over {
+    -fx-border-color: -tevla-accent;
+    -fx-effect: dropshadow(gaussian, -tevla-accent, 10, 0.45, 0, 0);
+}
+
+/* Pila d'origine mentre la pedina è in trascinamento: attenuata per "alleggerire"
+   visivamente il punto da cui si sta prelevando. */
+.point-cell.dragging {
+    -fx-opacity: 0.5;
+}
+
+/* Zona di rilascio per il bear-off: bottone pieno oro (come il lancio dadi)
+   con bordo tratteggiato che ne ricorda la natura di area di rilascio. */
+.bearoff-zone {
+    -fx-background-color: -tevla-accent;
+    -fx-text-fill: -tevla-bg-app;
+    -fx-border-color: -tevla-bg-app;
+    -fx-border-width: 1.2;
+    -fx-border-style: dashed;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 28 16 28 16;
+    -fx-cursor: hand;
+}
+
+.bearoff-zone:disabled {
+    -fx-opacity: 0.4;
+}
+
+.bearoff-zone.drop-active {
+    -fx-background-color: derive(-tevla-accent, -12%);
+    -fx-border-color: derive(-tevla-accent, -12%);
+}
