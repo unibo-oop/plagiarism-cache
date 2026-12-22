@@ -1,0 +1,26 @@
+package it.unibo.risiko.model.event;
+
+import java.util.Collection;
+
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import it.unibo.risiko.model.deck.Card;
+import it.unibo.risiko.model.player.Player;
+
+/**
+ * Event that models the playing of card combos and respective army gain, should not be kept as persistend data.
+ * If a persistent copy is needed utilize the visitor to create a specialized implementation.
+ * 
+ * @param played A single Tris of card played
+ * @param owner Reference to the player who made the request
+ * @param gainedArmies the number of armies gained
+ */
+
+@SuppressFBWarnings("EI_EXPOSE_REP") // ugly but passing the references grants easier control to apply changes
+public record CardEvent(Collection<Card> played, Player owner, int gainedArmies) implements Event {
+
+    @Override
+    public <T> T accept(final EventVisitor<T> visitor) {
+        return visitor.visit(this);
+    }
+
+}
